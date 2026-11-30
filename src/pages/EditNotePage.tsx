@@ -7,13 +7,13 @@ import {
 import { Link, useNavigate, useParams } from 'react-router'
 import NoteForm, { type NoteFormData } from '../components/NoteForm.tsx'
 import { cardClass } from '../styles/ui.ts'
-import { useAuthContext } from '../hooks/useAuthContext.tsx'
+import { useAuthState } from '../stores/auth.state.ts'
 import { fetchNote, updateNote } from '../api.ts'
 import type { Note } from '../types'
 
 export default function EditNotePage() {
   const { id } = useParams()
-  const { user } = useAuthContext()
+  const user = useAuthState((state) => state.user)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 

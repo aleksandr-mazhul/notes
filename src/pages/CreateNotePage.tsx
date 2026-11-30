@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router'
 import NoteCard from '../components/NoteCard.tsx'
 import NoteForm, { type NoteFormData } from '../components/NoteForm.tsx'
 import { cardClass } from '../styles/ui.ts'
-import { useAuthContext } from '../hooks/useAuthContext.tsx'
+import { useAuthState } from '../stores/auth.state.ts'
 import { createNote } from '../api.ts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 export default function CreateNotePage() {
-  const { user } = useAuthContext()
+  const user = useAuthState((state) => state.user)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 

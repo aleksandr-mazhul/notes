@@ -1,14 +1,14 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import Button from '../components/Button.tsx'
 import { cardClass, hiddenCardClass } from '../styles/ui.ts'
-import { useAuthContext } from '../hooks/useAuthContext.tsx'
+import { useAuthState } from '../stores/auth.state.ts'
 import { formatNoteDate } from '../utils.ts'
 import { useMutationState, useQuery } from '@tanstack/react-query'
 import { fetchNote } from '../api.ts'
 
 export default function NoteViewPage() {
   const { id } = useParams()
-  const { user } = useAuthContext()
+  const user = useAuthState((state) => state.user)
   const navigate = useNavigate()
   const updateStatuses = useMutationState({
     filters: { mutationKey: ['notes', 'update', id], exact: true },

@@ -37,8 +37,3 @@ export interface User {
 }
 
 export type AuthUser = Pick<User, 'id' | 'email'>
-
-export interface AuthContextType {
-  user: AuthUser | null
-  setUser: (user: AuthUser | null) => void
-}

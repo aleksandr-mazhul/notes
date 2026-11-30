@@ -2,7 +2,7 @@ import type { NoteFilter, NoteQuery } from '../types'
 import { useEffect, useState } from 'react'
 import NoteList from '../components/NoteList.tsx'
 import NoteFilterForm from '../components/NoteFilterForm.tsx'
-import { useAuthContext } from '../hooks/useAuthContext.tsx'
+import { useAuthState } from '../stores/auth.state.ts'
 import { Link } from 'react-router'
 import {
   type InfiniteData,
@@ -70,7 +70,7 @@ const buildQueryString = (
 }
 
 export default function NotesPage() {
-  const { user } = useAuthContext()
+  const user = useAuthState((state) => state.user)
   const queryClient = useQueryClient()
   const userId = user!.id
   const storageKey = `notes:filters:${userId}`
