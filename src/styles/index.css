@@ -7,6 +7,8 @@
   --color-surface: #fff;
   --color-ink: #111;
   --color-ink-hover: #333;
+  --color-ink-active: #000;
+  --color-on-ink: #fff;
   --color-muted: #6b6b6b;
   --color-line: #e5e5e5;
   --color-line-strong: #d9d9d9;
@@ -28,6 +30,22 @@
 @layer base {
   :root {
     color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-page: #111214;
+    --color-surface: #1b1d20;
+    --color-ink: #f0f1f3;
+    --color-ink-hover: #d7d9de;
+    --color-ink-active: #bec2ca;
+    --color-on-ink: #17191c;
+    --color-muted: #a4a9b2;
+    --color-line: #303238;
+    --color-line-strong: #51555e;
+    --color-danger: #ff9396;
+    --color-danger-soft: #3a2328;
+    --color-tag: #292c31;
   }
 
   body {

@@ -1,8 +1,10 @@
-import type { NoteFilter, NoteQuery } from '../types'
+import type { Note, NoteFilter, NoteQuery } from '../types'
 import { useEffect, useState } from 'react'
 import NoteList from '../components/NoteList.tsx'
 import NoteFilterForm from '../components/NoteFilterForm.tsx'
 import { useAuthState } from '../stores/auth.state.ts'
+import { useFavoritesStore } from '../stores/favorites.state.ts'
+import { showToast } from '../stores/toast.state.ts'
 import { Link } from 'react-router'
 import {
   type InfiniteData,
@@ -70,9 +72,8 @@ const buildQueryString = (
 }
 
 export default function NotesPage() {
-  const user = useAuthState((state) => state.user)
+  const userId = useAuthState((state) => state.user?.id)!
   const queryClient = useQueryClient()
-  const userId = user!.id
   const storageKey = `notes:filters:${userId}`
   const [filters, setFilters] = useState(() => readFilters(storageKey))
   const { data: availableTags } = useQuery({
@@ -101,8 +102,8 @@ export default function NotesPage() {
   }, [filters, storageKey])
 
   const deleteMutation = useMutation({
-    mutationFn: deleteNote,
-    onMutate: async (id) => {
+    mutationFn: ({ id }: Pick<Note, 'id' | 'title'>) => deleteNote(id),
+    onMutate: async ({ id }) => {
       const queryKey = notesListQueryKey(queryString)
       await queryClient.cancelQueries({ queryKey, exact: true })
 
@@ -123,8 +124,13 @@ export default function NotesPage() {
       )
       return { queryKey, previousNotes }
     },
+    onSuccess: (_, { id, title }) => {
+      useFavoritesStore.getState().removeFavorite(id)
+      showToast(`Note “${title}” deleted.`)
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['notes'] }),
-    onError: (error, id, snapshot) => {
+    onError: (error, { id, title }, snapshot) => {
+      showToast(`Could not delete “${title}”.`, 'error')
       console.error('Error deleting note:', error)
       if (!snapshot?.previousNotes) {
         return
@@ -166,15 +172,15 @@ export default function NotesPage() {
     },
   })
 
-  const handleDelete = (id: string) => {
-    deleteMutation.mutate(id)
+  const handleDelete = ({ id, title }: Note) => {
+    deleteMutation.mutate({ id, title })
   }
 
   return (
     <>
       <Link
         to={'/notes/new'}
-        className="fixed bottom-5 right-5 z-50 rounded-full bg-ink px-4 py-2 text-white shadow-lg transition-transform hover:scale-105"
+        className="fixed bottom-5 right-5 z-50 rounded-full bg-ink px-4 py-2 text-on-ink shadow-lg transition-transform hover:scale-105"
       >
         New Note
       </Link>

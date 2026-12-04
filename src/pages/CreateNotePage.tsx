@@ -4,21 +4,26 @@ import NoteCard from '../components/NoteCard.tsx'
 import NoteForm, { type NoteFormData } from '../components/NoteForm.tsx'
 import { cardClass } from '../styles/ui.ts'
 import { useAuthState } from '../stores/auth.state.ts'
+import { showToast } from '../stores/toast.state.ts'
 import { createNote } from '../api.ts'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 export default function CreateNotePage() {
-  const user = useAuthState((state) => state.user)
+  const userId = useAuthState((state) => state.user?.id)!
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
   const createMutation = useMutation({
     mutationFn: createNote,
-    onSuccess: async () => {
+    onSuccess: async (_, note) => {
+      showToast(`Note “${note.title}” created.`)
       await queryClient.invalidateQueries({ queryKey: ['notes'] })
       navigate('/notes')
     },
-    onError: (error) => console.error('Error creating note:', error),
+    onError: (error, note) => {
+      showToast(`Could not create “${note.title}”.`, 'error')
+      console.error('Error creating note:', error)
+    },
   })
   const pendingNote = createMutation.isPending
     ? createMutation.variables
@@ -27,7 +32,7 @@ export default function CreateNotePage() {
   const handleCreate = (data: NoteFormData) => {
     const note = {
       ...data,
-      authorId: user!.id,
+      authorId: userId,
       createdAt: new Date(),
     } satisfies Omit<Note, 'id'>
 

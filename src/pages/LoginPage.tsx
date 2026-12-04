@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
 import { useAuthState } from '../stores/auth.state.ts'
 import Button from '../components/Button.tsx'
+import ThemeToggle from '../components/ThemeToggle.tsx'
 import { cardClass, inputClass } from '../styles/ui.ts'
 import { fetchUserByCredentials } from '../api.ts'
 
@@ -42,8 +43,11 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto flex max-w-sm flex-col gap-6 px-5 pt-12 pb-16">
-      <div className="text-2xl font-semibold tracking-[-0.01em]">
-        Login page
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-[-0.01em]">
+          Login page
+        </h1>
+        <ThemeToggle />
       </div>
       <form
         className={`flex flex-col gap-3 ${cardClass}`}
