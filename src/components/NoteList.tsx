@@ -2,10 +2,11 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { fetchNotes, notesListQueryKey } from '../api.ts'
 import Button from './Button.tsx'
 import NoteCard from './NoteCard.tsx'
+import type { Note } from '../types.ts'
 
 type NoteListProps = {
   queryString: string
-  onDelete: (id: string) => void
+  onDelete: (note: Note) => void
 }
 
 export default function NoteList({ queryString, onDelete }: NoteListProps) {

@@ -2,7 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
 import Button from '../components/Button.tsx'
-import { useAuthContext } from '../hooks/useAuthContext.tsx'
+import ThemeToggle from '../components/ThemeToggle.tsx'
+import { useAuthState } from '../stores/auth.state.ts'
 import { cardClass, inputClass } from '../styles/ui.ts'
 import { createUser, findUserByEmail } from '../api.ts'
 
@@ -13,7 +14,7 @@ type RegisterFormValues = {
 }
 
 export default function RegisterPage() {
-  const { setUser } = useAuthContext()
+  const login = useAuthState((state) => state.login)
   const navigate = useNavigate()
 
   const {
@@ -45,7 +46,7 @@ export default function RegisterPage() {
         return
       }
 
-      setUser(user)
+      login(user)
       navigate('/notes')
     },
     onError: (error) => console.error('Error registering user:', error),
@@ -57,7 +58,10 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto flex max-w-sm flex-col gap-6 px-5 pt-12 pb-16">
-      <h1 className="text-2xl font-semibold tracking-[-0.01em]">Register</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-[-0.01em]">Register</h1>
+        <ThemeToggle />
+      </div>
       <form
         className={`flex flex-col gap-3 ${cardClass}`}
         onSubmit={handleSubmit(handleRegister)}

@@ -1,14 +1,19 @@
-import { Link, useNavigate, useParams } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import Button from '../components/Button.tsx'
 import { cardClass, hiddenCardClass } from '../styles/ui.ts'
-import { useAuthContext } from '../hooks/useAuthContext.tsx'
+import { useAuthState } from '../stores/auth.state.ts'
+import { showToast } from '../stores/toast.state.ts'
 import { formatNoteDate } from '../utils.ts'
 import { useMutationState, useQuery } from '@tanstack/react-query'
 import { fetchNote } from '../api.ts'
 
 export default function NoteViewPage() {
   const { id } = useParams()
-  const { user } = useAuthContext()
+  const { key: visitKey, state: navigationState } = useLocation()
+  const fromEdit = navigationState?.fromEdit === true
+  const notifiedVisit = useRef<string | null>(null)
+  const userId = useAuthState((state) => state.user?.id)
   const navigate = useNavigate()
   const updateStatuses = useMutationState({
     filters: { mutationKey: ['notes', 'update', id], exact: true },
@@ -25,6 +30,19 @@ export default function NoteViewPage() {
     queryFn: ({ signal }) => fetchNote(id!, signal),
     staleTime: 5 * 60 * 1000,
   })
+
+  useEffect(() => {
+    if (isPending || fromEdit || notifiedVisit.current === visitKey) return
+
+    notifiedVisit.current = visitKey
+    if (isError) {
+      showToast('Could not load note.', 'error')
+    } else if (!note || note.authorId !== userId) {
+      showToast('Note not found.', 'error')
+    } else {
+      showToast(`Note “${note.title}” opened.`, 'info')
+    }
+  }, [fromEdit, isError, isPending, note, userId, visitKey])
 
   const backLink = (
     <Link
@@ -52,7 +70,7 @@ export default function NoteViewPage() {
     )
   }
 
-  if (!note || note.authorId !== user?.id) {
+  if (!note || note.authorId !== userId) {
     return (
       <div className="mx-auto flex max-w-160 flex-col gap-6 px-5 pt-12 pb-16">
         {backLink}

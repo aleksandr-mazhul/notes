@@ -11,7 +11,7 @@ const chipClass =
 const chipIdleClass =
   'border-line-strong bg-transparent text-muted hover:border-ink hover:text-ink'
 const chipActiveClass =
-  'border-ink bg-ink text-white hover:border-ink-hover hover:bg-ink-hover'
+  'border-ink bg-ink text-on-ink hover:border-ink-hover hover:bg-ink-hover'
 
 interface Props {
   filters: NoteFilter

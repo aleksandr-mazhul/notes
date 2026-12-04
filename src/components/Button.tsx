@@ -9,7 +9,7 @@ const baseClass =
 
 const variantClass = {
   primary:
-    'bg-ink text-white enabled:hover:bg-ink-hover enabled:active:bg-black',
+    'bg-ink text-on-ink enabled:hover:bg-ink-hover enabled:active:bg-ink-active',
   danger:
     'border-line-strong bg-transparent text-ink enabled:hover:border-danger enabled:hover:text-danger enabled:active:bg-danger-soft',
 }

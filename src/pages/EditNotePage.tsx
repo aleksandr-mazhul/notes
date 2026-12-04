@@ -7,13 +7,14 @@ import {
 import { Link, useNavigate, useParams } from 'react-router'
 import NoteForm, { type NoteFormData } from '../components/NoteForm.tsx'
 import { cardClass } from '../styles/ui.ts'
-import { useAuthContext } from '../hooks/useAuthContext.tsx'
+import { useAuthState } from '../stores/auth.state.ts'
+import { showToast } from '../stores/toast.state.ts'
 import { fetchNote, updateNote } from '../api.ts'
 import type { Note } from '../types'
 
 export default function EditNotePage() {
   const { id } = useParams()
-  const { user } = useAuthContext()
+  const userId = useAuthState((state) => state.user?.id)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -24,7 +25,7 @@ export default function EditNotePage() {
   } = useQuery({
     queryKey: ['notes', id],
     queryFn: ({ signal }) => fetchNote(id!, signal),
-    enabled: Boolean(id && user),
+    enabled: Boolean(id) && userId !== undefined,
     staleTime: 5 * 60 * 1000,
   })
 
@@ -39,14 +40,18 @@ export default function EditNotePage() {
       const previousNote = queryClient.getQueryData<Note | null>(queryKey)
 
       queryClient.setQueryData(queryKey, updatedNote)
-      navigate(`/notes/${updatedNote.id}`)
+      navigate(`/notes/${updatedNote.id}`, { state: { fromEdit: true } })
       return { queryKey, previousNote }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notes'] }),
-    onError: (error, _updatedNote, snapshot) => {
+    onSuccess: (_, updatedNote) => {
+      showToast(`Note “${updatedNote.title}” updated.`)
+      return queryClient.invalidateQueries({ queryKey: ['notes'] })
+    },
+    onError: (error, updatedNote, snapshot) => {
       if (snapshot) {
         queryClient.setQueryData(snapshot.queryKey, snapshot.previousNote)
       }
+      showToast(`Could not update “${updatedNote.title}”.`, 'error')
       console.error('Error updating note:', error)
     },
   })
@@ -73,13 +78,13 @@ export default function EditNotePage() {
     </Link>
   )
 
-  if (id && user && isPending) {
+  if (id && userId !== undefined && isPending) {
     return (
       <div className="mx-auto max-w-160 px-5 pt-12 text-muted">Loading…</div>
     )
   }
 
-  if (!note || note.authorId !== user?.id) {
+  if (!note || note.authorId !== userId) {
     return (
       <div className="mx-auto flex max-w-160 flex-col gap-6 px-5 pt-12 pb-16">
         {backLink}
