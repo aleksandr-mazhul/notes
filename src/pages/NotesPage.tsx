@@ -1,5 +1,5 @@
 import type { Note, NoteFilter, NoteQuery } from '../types'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import NoteList from '../components/NoteList.tsx'
 import NoteFilterForm from '../components/NoteFilterForm.tsx'
 import { useDebounced } from '../hooks/use-debounced.ts'
@@ -175,9 +175,11 @@ export default function NotesPage() {
     },
   })
 
-  const handleDelete = ({ id, title }: Note) => {
-    deleteMutation.mutate({ id, title })
-  }
+  const { mutate } = deleteMutation
+  const handleDelete = useCallback(
+    ({ id, title }: Note) => mutate({ id, title }),
+    [mutate],
+  )
 
   return (
     <>
