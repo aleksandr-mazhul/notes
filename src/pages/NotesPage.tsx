@@ -1,7 +1,8 @@
 import type { Note, NoteFilter, NoteQuery } from '../types'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import NoteList from '../components/NoteList.tsx'
 import NoteFilterForm from '../components/NoteFilterForm.tsx'
+import { useDebounced } from '../hooks/use-debounced.ts'
 import { useAuthState } from '../stores/auth.state.ts'
 import { useFavoritesStore } from '../stores/favorites.state.ts'
 import { showToast } from '../stores/toast.state.ts'
@@ -76,6 +77,8 @@ export default function NotesPage() {
   const queryClient = useQueryClient()
   const storageKey = `notes:filters:${userId}`
   const [filters, setFilters] = useState(() => readFilters(storageKey))
+  const debouncedSearch = useDebounced(filters.search)
+  const debouncedFilters = { ...filters, search: debouncedSearch }
   const { data: availableTags } = useQuery({
     queryKey: ['notes', 'tags', userId],
     queryFn: ({ signal }) => fetchAllTags(userId, signal),
@@ -84,7 +87,7 @@ export default function NotesPage() {
   const activeTags = availableTags
     ? filters.selectedTags.filter((tag) => availableTags.includes(tag))
     : filters.selectedTags
-  const queryString = buildQueryString(filters, activeTags, userId)
+  const queryString = buildQueryString(debouncedFilters, activeTags, userId)
 
   useEffect(() => {
     const params = new URLSearchParams({
@@ -172,9 +175,11 @@ export default function NotesPage() {
     },
   })
 
-  const handleDelete = ({ id, title }: Note) => {
-    deleteMutation.mutate({ id, title })
-  }
+  const { mutate } = deleteMutation
+  const handleDelete = useCallback(
+    ({ id, title }: Note) => mutate({ id, title }),
+    [mutate],
+  )
 
   return (
     <>

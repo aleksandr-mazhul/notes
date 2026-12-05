@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { Note } from '../types'
 import { Link } from 'react-router'
 import { cardClass, hiddenCardClass } from '../styles/ui.ts'
@@ -10,7 +11,7 @@ type Props =
   | { note: Note; onDelete: (note: Note) => void }
   | { note: Omit<Note, 'id'>; onDelete?: never }
 
-export default function NoteCard({ note, onDelete }: Props) {
+function NoteCard({ note, onDelete }: Props) {
   const noteId = 'id' in note ? note.id : undefined
   const isFavorite = useFavoritesStore(
     (state) => noteId !== undefined && state.noteIds.includes(noteId),
@@ -93,3 +94,5 @@ export default function NoteCard({ note, onDelete }: Props) {
     </article>
   )
 }
+
+export default memo(NoteCard)
